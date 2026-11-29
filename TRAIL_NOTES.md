@@ -9,7 +9,6 @@
 - 2026-09-29: Mutations are applied at the end of each mutation batch with no delay (X 1.11.1, YouTube 1.11.2 at the user's request). This costs extra reads when a card hydrates in steps; do not reintroduce a batching timer.
 - 2026-10-24: All settings writes (Settings page and right-click menu) go through the background's serialized writer, sending only changed keys and whitelist additions/removals. A whole-form write from an old Settings tab erased newer whitelist entries (audit F1/F5).
 - 2026-11-01: `docs/images/x-highlight-example.png` is a user-supplied Home screenshot, cropped to one public post (sidebar and neighboring posts removed). The user's request overrides the no-personal-feed-content rule for this image only; do not add other feed captures.
-
 - 2026-11-07: The engagement view minimum (default 100) gates only the keep exception and the highlight, not the low-like hiding rule. Gating hiding too would show a 10-view, 0-like post when the view floor is off, which contradicts the user's aim (never show tiny-sample posts on ratio grounds).
 
 ## Assumptions
@@ -27,20 +26,12 @@
 - 2026-09-27: Firefox: a temporary copy with the same ID masks the signed XPI, and removing it left the six host permissions off. A working popup does not prove the content scripts run; reload a supported page after granting access.
 - 2026-10-10: If the shared npm cache is not writable, pass a command-local `--cache <writable dir>` to `npm ci`; do not change global npm config.
 - 2026-09-28: Node's `fetch` in the agent sandbox cannot reach AMO. Run `npm run sign:firefox` from a normal terminal; it reads the AMO keys from `.env`.
-- 2026-09-29: X can add a post to `seenTweetIds` before the local hide lands (1 of 39 posts, hidden 45 ms after first seen). Hiding cannot fix this; do not intercept or rewrite requests. Method: `docs/x-seen-list-check.md`.
 - 2026-10-24: A YouTube title link's `aria-label` contains the channel name; a channel named "10 views" was once read as the count (audit F3). Strip creator names before parsing.
 - 2026-09-27: For an unfiltered live card (new layout, locale, PocketTube Deck), capture only sanitized card structure, reproduce it in a fixture, then extend selectors. Never take counts from arbitrary title or body text.
 - 2026-10-24: Benchmark and test mocks must give `runtime.id` a value, or the liveness guard stops the script (both benchmarks were silently broken until audit F7).
 - 2026-09-27: jsdom can miss repeated YouTube IDs with compound ID selectors; use attribute selectors in tests. Dispatch `pagehide` before closing jsdom.
 - 2026-09-27: The GitHub wiki is a separate repo (`minimum-views-filter.wiki.git`), not part of this checkout.
 
-## Failed approaches
-
-- 2026-09-29: Highlight styles. The 1.9.0 teal outline at 35% alpha was nearly invisible on Dim/Lights out and overrode X's focus ring; the 1.10.0 fading background wash tinted the text background and the user rejected it. *Disproved*; the 3px amber inset left edge replaced both.
-
 ## Open blockers
 
 - 2026-09-29: Live checks (scrolling CPU/RAM profile, repeat of the passive seen-list capture, the Assumptions above) need the user to reload the installed extension first, because the agent cannot. Next check: ask for a reload, then run one bounded scrolling session.
-
-## Untried ideas
-
