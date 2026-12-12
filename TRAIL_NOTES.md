@@ -22,7 +22,7 @@
 ## Gotchas
 
 - 2026-09-27: Chromium caches content scripts apart from the popup. After replacing unpacked files, reload the extension and then every X/YouTube tab. Two "threshold ignored" reports were this, not the parser; check `html[data-minimum-views-active]` and the hide marks before changing selectors. Since 1.15.1 the background re-injects into open tabs, but that is unverified live (see Assumptions), so still reload the tabs.
-- 2026-09-27: Browser automation cannot open Brave's extension-management page. Do not bypass it through other URLs, raw protocol commands or profile files; ask the user to reload the extension.
+- 2026-12-12: One browser tool could not open Brave's extensions page in September. For a requested reload, use the browser controls or desktop interface and verify the installed version and active content scripts.
 - 2026-09-27: Firefox: a temporary copy with the same ID masks the signed XPI, and removing it left the six host permissions off. A working popup does not prove the content scripts run; reload a supported page after granting access.
 - 2026-10-10: If the shared npm cache is not writable, pass a command-local `--cache <writable dir>` to `npm ci`; do not change global npm config.
 - 2026-09-28: Node's `fetch` in the agent sandbox cannot reach AMO. Run `npm run sign:firefox` from a normal terminal; it reads the AMO keys from `.env`.
@@ -34,4 +34,4 @@
 
 ## Open blockers
 
-- 2026-09-29: Live checks (scrolling CPU/RAM profile, repeat of the passive seen-list capture, the Assumptions above) need the user to reload the installed extension first, because the agent cannot. Next check: ask for a reload, then run one bounded scrolling session.
+- 2026-12-12: Before live scrolling and seen-list checks, confirm the page is running the intended extension build. If a requested reload is unavailable through both interfaces, record that step and continue with the fixture tests.
