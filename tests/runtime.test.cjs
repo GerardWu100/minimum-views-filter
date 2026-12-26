@@ -1809,3 +1809,61 @@ test('X high ratios on fewer views than the engagement minimum stay hidden until
   assertVisible(window, '#cell-1', false);
   assert.ok(document.querySelector('#post-1'));
 });
+
+function profileTabs(handle) {
+  return `<nav><div role="tablist"><a role="tab" aria-selected="true" aria-haspopup="menu" href="/${handle}">Posts </a></div></nav>`;
+}
+
+test('X profile entry waits for the right tabs, selects All once and respects manual Posts', async (t) => {
+  const {window, document, work} = openContent(t, {
+    url: 'https://x.com/Example', stored: {xEnabled: false}, html: profileTabs('previous'),
+  });
+  const clicks = [];
+  document.addEventListener('click', (event) => {
+    event.preventDefault();
+    clicks.push(event.target.textContent.trim());
+    if (event.target.matches('[role=tab]')) {
+      window.setTimeout(() => document.body.insertAdjacentHTML('beforeend',
+        '<div role="menu"><div role="menuitem">All</div><div role="menuitem">Posts</div></div>'), 0);
+    } else {
+      document.querySelector('[role=menu]').remove();
+      window.history.pushState({}, '', window.location.pathname + '/all');
+    }
+  });
+  await wait();
+  assert.deepEqual(clicks, []);
+  document.body.innerHTML = profileTabs('example');
+  await wait();
+  assert.deepEqual(clicks, ['Posts', 'All']);
+  for (const path of ['/Example/all', '/Example', '/Other/media', '/Other', '/Next']) {
+    window.history.pushState({}, '', path);
+    document.body.innerHTML = profileTabs(path.split('/')[1]);
+    window.dispatchEvent(new window.Event('pageshow'));
+    await wait();
+  }
+  assert.deepEqual(clicks, ['Posts', 'All', 'Posts', 'All']);
+  assert.equal(work.getCards, 0);
+});
+
+test('X profile switch off, unrelated menus and manual interaction prevent automatic clicks', async (t) => {
+  const {window, document, storage} = openContent(t, {
+    url: 'https://x.com/example', stored: {xProfileAllEnabled: false}, html: profileTabs('example'),
+  });
+  const clicks = [];
+  document.addEventListener('click', (event) => {
+    event.preventDefault();
+    clicks.push(event.target.textContent.trim());
+    document.body.insertAdjacentHTML('beforeend', '<div role="menu"><div role="menuitem">All</div><div role="menuitem">Other</div></div>');
+  });
+  await wait();
+  assert.deepEqual(clicks, []);
+  storage.change({xProfileAllEnabled: true});
+  window.history.pushState({}, '', '/another');
+  document.body.innerHTML = profileTabs('another');
+  await wait();
+  assert.deepEqual(clicks, ['Posts']);
+  document.dispatchEvent(new window.Event('pointerdown'));
+  document.querySelector('[role=menu]').lastChild.textContent = 'Posts';
+  await wait();
+  assert.deepEqual(clicks, ['Posts']);
+});

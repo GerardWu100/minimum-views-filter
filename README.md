@@ -11,7 +11,7 @@ default). On X, it also filters low likes-to-views ratios and keeps posts with
 high likes-, saves- and comments-to-views ratios all at once, even below your
 view minimum — but only once a post has at least 100 views (adjustable), because
 ratios on a handful of views are noise.
-It never clicks anything or requests platform data. Hidden items become eligible
+Filtering never sends feedback or requests counts. Hidden items become eligible
 again when their displayed counts meet your rules.
 
 X posts with high bookmarks/views (default **above 1%**), high likes/views
@@ -28,7 +28,7 @@ or JSON. History stays in your browser; collection has its own off switch.
 
 It filters X Home (For You and Following), YouTube Home, and the
 recommendations next to a video you're watching. Search, profiles, channels,
-and every other page are left alone. X and YouTube each have their own minimum
+and every other page stay unfiltered. X and YouTube each have their own minimum
 and their own creator whitelist, and you can right-click a post to always show
 that creator. Works in Chrome, Brave, and Firefox.
 
@@ -154,6 +154,12 @@ minimum leaves the other rules active. For example, set **X to 10,000** and
 
 X scope: **Home only** (For You/Following). Search, profiles, Lists, opened
 conversations, notifications, messages, and all other pages stay unfiltered.
+
+In the 1.17.0 build, **Open X profiles on All** is on by default. When you open
+a profile on **Posts**, the extension opens the English profile menu and selects
+**All** once. X may load more posts. You can switch back to **Posts** or choose
+another tab. To keep X’s default, turn off **Open X profiles on All** in
+**Settings** and select **Save**. This works independently of the X Home filter.
 
 YouTube scope: **Home and recommendations beside or below a video you are
 watching**. Search, subscriptions, channel pages, history, playlists, the vertical
@@ -438,8 +444,8 @@ See [the measured workloads and reproduction command](docs/performance.md).
 The filter uses its own `data-minimum-views-hidden`,
 `data-minimum-views-highlighted` and `data-minimum-views-thread-cut`
 attributes. It does not rewrite
-existing styles/classes, reveal counters, replace titles/thumbnails, or hook
-keyboard, audio, player, and network APIs. Turning it off removes only its own
+existing styles/classes, reveal counters, replace titles/thumbnails, or change
+keyboard shortcuts, audio, player controls, or network APIs. Turning it off removes only its own
 hiding/highlight marks; a card hidden by another extension stays hidden.
 
 On 2026-09-27, X's analytics label and YouTube's metadata labels were confirmed

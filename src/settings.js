@@ -35,6 +35,7 @@
     xHighlightReplyPercent: 0.1,
     // Keep a hidden X post visible while a visible reply joined to it shows.
     xThreadContextEnabled: true,
+    xProfileAllEnabled: true,
   });
   const MAXIMUM_VIEWS = 1_000_000_000_000;
   const X_SETTING_KEYS = Object.freeze([
@@ -47,6 +48,7 @@
     "xHighReplyRatioEnabled", "xKeepReplyPercent",
     "xHighlightReplyRequired", "xHighlightReplyPercent",
     "xThreadContextEnabled",
+    "xProfileAllEnabled",
   ]);
   // Whole view counts from 0 to MAXIMUM_VIEWS.
   const VIEW_COUNT_SETTING_KEYS = Object.freeze(["xMinimumViews", "youtubeMinimumViews", "xEngagementMinimumViews"]);
@@ -58,6 +60,7 @@
     "xLowLikeRatioEnabled", "xEngagementMinimumViewsEnabled", "xHighLikeRatioEnabled", "xHighBookmarkRatioEnabled", "xBookmarkHighlightEnabled", "xBookmarkHighlightShown",
     "xHighlightLikeRequired", "xHighReplyRatioEnabled", "xHighlightReplyRequired",
     "xThreadContextEnabled",
+    "xProfileAllEnabled",
   ]);
   // Browser-account sync storage: Chrome/Firefox copy it between computers;
   // Brave keeps it on this computer only.

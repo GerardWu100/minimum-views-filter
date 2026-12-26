@@ -42,6 +42,7 @@
     {key: "xHighlightReplyRequired", input: document.getElementById("x-highlight-reply-required")},
     {key: "xHighlightReplyPercent", input: document.getElementById("x-highlight-reply-percent")},
     {key: "xThreadContextEnabled", input: document.getElementById("x-thread-context-enabled")},
+    {key: "xProfileAllEnabled", input: document.getElementById("x-profile-all-enabled")},
   ];
   const highlightDetection = document.getElementById("x-bookmark-highlight-enabled");
   const highlightShown = document.getElementById("x-bookmark-highlight-shown");

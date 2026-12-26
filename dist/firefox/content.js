@@ -35,6 +35,8 @@
   const X_CELL_SELECTOR = '[data-testid="cellInnerDiv"]';
   const SCAN_DELAY_MS = 80;
   const NAVIGATION_CHECK_MS = 1000;
+  const PROFILE_WAIT_MS = 8000;
+  const PROFILE_MENU_WAIT_MS = 1200;
   const MAX_PENDING_ROOTS = 32;
   const HISTORY_BATCH_SIZE = 100;
   const RECORD_FILTERED_MESSAGE = 'minimum-views-filter:record-filtered';
@@ -75,6 +77,8 @@
   let pendingScan = null;
   let navigationTimer = null;
   let previousUrl = location.href;
+  let visitedProfile = null;
+  let profileTimer = null;
   let observing = false;
   let ready = false;
   let stopped = false;
@@ -354,6 +358,7 @@
       return;
     }
     previousUrl = location.href;
+    if (SITE === "x" && fullScanRequired) checkProfile();
     const enabled = settings[SITE + "Enabled"] && core.isSupportedPage(SITE, location.pathname);
     if (!enabled) {
       pauseWork();
@@ -565,6 +570,62 @@
     recordBatch();
   }
 
+  // X mounts the profile tabs and the menu in separate parts of the page.
+  // Observe only during entry, and yield immediately to manual interaction.
+  const profileObserver = new MutationObserver(selectProfileAll);
+  let openingProfileMenu = false;
+
+  function finishProfileCheck() {
+    profileObserver.disconnect();
+    clearTimeout(profileTimer);
+    profileTimer = null;
+    openingProfileMenu = false;
+    document.removeEventListener("pointerdown", finishProfileCheck, true);
+    document.removeEventListener("keydown", finishProfileCheck, true);
+  }
+
+  function checkProfile() {
+    const match = location.pathname.match(/^\/([\w]+)(?:\/(all|with_replies|reposts|media|highlights|likes|articles))?\/?$/i);
+    const handle = match && globalThis.MinimumViewsSettings.normalizeAccountIdentifier(match[1], "x");
+    const sameProfile = handle === visitedProfile;
+    visitedProfile = handle;
+    if (!handle || match[2] || !settings.xProfileAllEnabled) return finishProfileCheck();
+    if (sameProfile) return;
+    finishProfileCheck();
+    document.addEventListener("pointerdown", finishProfileCheck, true);
+    document.addEventListener("keydown", finishProfileCheck, true);
+    profileObserver.observe(document.documentElement, {
+      subtree: true, childList: true, characterData: true, attributes: true,
+      attributeFilter: ["aria-selected", "aria-haspopup", "href"],
+    });
+    profileTimer = setTimeout(finishProfileCheck, PROFILE_WAIT_MS);
+    selectProfileAll();
+  }
+
+  function selectProfileAll() {
+    if (!settings.xProfileAllEnabled || !isExtensionAlive() || isSuspended()
+        || location.pathname.toLowerCase().replace(/\/$/, "") !== "/" + visitedProfile) {
+      return finishProfileCheck();
+    }
+    const menus = document.querySelectorAll('[role="menu"]');
+    if (openingProfileMenu) {
+      if (menus.length !== 1) return;
+      const items = [...menus[0].querySelectorAll('[role="menuitem"]')];
+      if (items[0]?.textContent.trim() !== "All" || items[1]?.textContent.trim() !== "Posts") return;
+      finishProfileCheck();
+      items[0].click();
+      return;
+    }
+    if (menus.length) return finishProfileCheck();
+    const tab = document.querySelector('[role="tablist"] a[role="tab"][aria-selected="true"][aria-haspopup="menu"]');
+    if (!tab || tab.origin !== location.origin || tab.pathname.toLowerCase() !== "/" + visitedProfile
+        || tab.textContent.trim() !== "Posts") return;
+    openingProfileMenu = true;
+    clearTimeout(profileTimer);
+    profileTimer = setTimeout(finishProfileCheck, PROFILE_MENU_WAIT_MS);
+    tab.click();
+  }
+
   /** Poll only URL changes, only while visible; never poll counts or the network. */
   function startNavigationCheck() {
     if (navigationTimer !== null) return;
@@ -579,6 +640,7 @@
   function onVisibilityChange() {
     if (stopped || !ready) return;
     if (isSuspended()) {
+      finishProfileCheck();
       pauseWork();
       stopNavigationCheck();
     } else {
@@ -661,6 +723,7 @@
   function stop() {
     if (stopped) return;
     stopped = true;
+    finishProfileCheck();
     pauseWork();
     stopNavigationCheck();
     for (const eventName of PAGE_EVENTS) window.removeEventListener(eventName, onPageEvent);

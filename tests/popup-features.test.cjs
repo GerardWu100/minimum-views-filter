@@ -110,6 +110,9 @@ for (const namespace of ['browser', 'chrome']) {
     assert.equal(document.querySelector('#x-thread-context-enabled').checked, false);
     change('#x-enabled', false);
     assert.equal(document.querySelector('#x-thread-context-enabled').disabled, true);
+    assert.equal(document.querySelector('#x-profile-all-enabled').disabled, false);
+    assert.equal(document.querySelector('#x-profile-all-enabled').checked, true);
+    change('#x-profile-all-enabled', false);
     change('#x-enabled', true);
     assert.equal(document.querySelector('#x-thread-context-enabled').disabled, false);
     change('#x-thread-context-enabled', true);
@@ -151,6 +154,7 @@ for (const namespace of ['browser', 'chrome']) {
     assert.equal(saved.xHighReplyRatioEnabled, false);
     assert.equal(saved.xKeepReplyPercent, 0.1);
     assert.equal(saved.xThreadContextEnabled, true);
+    assert.equal(saved.xProfileAllEnabled, false);
     assert.equal(saved.xEngagementMinimumViewsEnabled, true);
     assert.equal(saved.xEngagementMinimumViews, 150);
     assert.match(document.querySelector('#status').textContent, /Saved/);

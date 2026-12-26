@@ -7,8 +7,11 @@ YouTube videos with fewer than 1,000 views from the user's feeds. The user wants
 to avoid low-view recommendations without clicking “Not interested” or training
 the platform through negative-feedback actions.
 
-- Filter locally in the page. Never click, like, dismiss, mute, block, unsubscribe,
+- Filter locally in the page. Except for the profile menu below, never click,
+  like, dismiss, mute, block, unsubscribe,
   submit feedback, or call platform APIs on the user's behalf.
+- On profile entry, open the X Posts menu and select All once (2026-12-26).
+  Give this its own default-on switch. Respect manual changes and keep profiles unfiltered.
 - Each site defaults to a 1,000-view minimum: hide 0–999; keep 1,000 and above,
   subject to the X engagement rules below.
 - On X, also hide posts below an adjustable likes/views percentage (default
